@@ -114,6 +114,15 @@ def split_top(s, sep="|"):
     return out
 
 
+def plural_index(n, rule, count):
+    n = int(n) if isinstance(n, (int, float)) else 2
+    if rule == "ru" and count >= 3:
+        if n % 10 == 1 and n % 100 != 11:
+            return 0
+        return 1 if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else 2
+    return 0 if n == 1 else min(1, count - 1)
+
+
 def render(text, vals, upgraded, base_vals):
     res, i = "", 0
     while i < len(text):
@@ -146,6 +155,11 @@ def render(text, vals, upgraded, base_vals):
             v = str(int(val)) if isinstance(val, (int, float)) else "0"
             idx = keys.index(v) if v in keys else len(opts) - 1
             res += render(opts[min(idx, len(opts) - 1)], vals, upgraded, base_vals)
+            continue
+        m = re.match(r"plural(?:\((\w+)\))?:(.*)", fmt, re.S)
+        if m:
+            forms = split_top(m.group(2))
+            res += forms[plural_index(val, m.group(1), len(forms))]
             continue
         if fmt.startswith("energyIcons"):
             res += f'<span class="energy">{val if val is not None else "?"}</span>'
@@ -190,6 +204,9 @@ def export_image(src, dst, width):
 
 # ---------- 主流程 ----------
 
+# 网站语言 -> 游戏本地化目录；mod 没有的语言退回英语
+LANGS = {"zh": "zhs", "en": "eng", "ja": "jpn", "ko": "kor", "ru": "rus"}
+
 RARITY_ORDER = ["Basic", "Common", "Uncommon", "Rare", "Ancient", "Event", "Token", "Status", "Curse", "Quest"]
 
 
@@ -199,12 +216,18 @@ def extract(key, cfg):
     code = repo / cfg["code"]
     consts = collect_consts(code)
     loc = {}
-    for lang in ("zhs", "eng"):
+    for lang in LANGS.values():
         d = {}
         for f in (res / "localization" / lang).glob("*.json"):
             d.update(json.loads(f.read_text(encoding="utf-8")))
-        loc[lang] = d
-    zh = loc["zhs"]
+        if d:
+            loc[lang] = d
+    for site, lang in LANGS.items():
+        build_lang(key, cfg, res, code, consts, loc[lang] if lang in loc else loc["eng"], loc["eng"], site,
+                   fallback=lang not in loc)
+
+
+def build_lang(key, cfg, res, code, consts, tx, eng, site, fallback):
 
     cards = []
     for f in sorted((code / "Cards").rglob("*.cs")):
@@ -214,7 +237,7 @@ def extract(key, cfg):
             continue
         cls, cost, ctype, rarity = m.groups()
         cid = cfg["prefix"] + snake(cls)
-        title = zh.get(f"{cid}.title")
+        title = tx.get(f"{cid}.title")
         if not title:
             continue
         if "MultiplayerOnly => true" in src:
@@ -222,7 +245,7 @@ def extract(key, cfg):
         else:
             pool = "solo"
         vars_, ups = parse_vars(src, consts)
-        desc = zh.get(f"{cid}.description", "")
+        desc = tx.get(f"{cid}.description", "")
         base, up = describe(desc, vars_, ups)
         cost_up = re.search(r"EnergyCost\.UpgradeBy\(\s*(-?\d+)", src)
         cost_v = eval_num(cost, consts) if not cost.lstrip("-").isdigit() else int(cost)
@@ -231,7 +254,7 @@ def extract(key, cfg):
         art_src = big if big and big.exists() else (res / art_rel if art_rel else None)
         art = export_image(art_src, SITE / "art" / key / "cards" / f"{snake(cls).lower()}.webp", 480)
         cards.append(dict(
-            id=cid, title=title, title_en=loc["eng"].get(f"{cid}.title", ""),
+            id=cid, title=title, title_en=eng.get(f"{cid}.title", ""),
             cost=cost_v, cost_up=(cost_v + int(cost_up.group(1))) if cost_up and isinstance(cost_v, int) else None,
             type=ctype, rarity=rarity, pool=pool, desc=base, desc_up=up, art=art,
             folder=f.parent.name,
@@ -248,35 +271,35 @@ def extract(key, cfg):
             continue
         cls = m.group(1)
         rid = cfg["prefix"] + snake(cls)
-        title = zh.get(f"{rid}.title")
+        title = tx.get(f"{rid}.title")
         if not title:
             continue
         rar = re.search(r"RelicRarity\.(\w+)", src)
         vars_, _ = parse_vars(src, consts)
-        desc = bbcode(render(zh.get(f"{rid}.description", ""), vars_, False, vars_))
+        desc = bbcode(render(tx.get(f"{rid}.description", ""), vars_, False, vars_))
         art_rel = cfg["relic_art"](cls, src)
         art_src = res / art_rel if art_rel else None
         if not (art_src and art_src.exists()):
             art_src = res / f"Images/Relics/{snake(cls).lower()}.png"
         art = export_image(art_src, SITE / "art" / key / "relics" / f"{snake(cls).lower()}.webp", 256)
         relics.append(dict(id=rid, title=title, rarity=rar.group(1) if rar else "", desc=desc,
-                           flavor=bbcode(zh.get(f"{rid}.flavor", "")), art=art))
+                           flavor=bbcode(tx.get(f"{rid}.flavor", "")), art=art))
 
     powers = []
-    for k, v in zh.items():
+    for k, v in tx.items():
         if k.endswith(".title") and k.replace(".title", "").endswith("_POWER"):
             pid = k[:-6]
-            d = zh.get(f"{pid}.description") or zh.get(f"{pid}.smartDescription", "")
+            d = tx.get(f"{pid}.description") or tx.get(f"{pid}.smartDescription", "")
             powers.append(dict(id=pid, title=v, desc=bbcode(render(d, {}, False, {}))))
 
-    out = dict(mod=key, cards=cards, relics=relics, powers=powers)
+    out = dict(mod=key, cards=cards, relics=relics, powers=powers, fallback=fallback)
     (SITE / "data").mkdir(parents=True, exist_ok=True)
-    (SITE / "data" / f"{key}.js").write_text(
-        f"window.WIKI=window.WIKI||{{}};window.WIKI[{json.dumps(key)}]=" + json.dumps(out, ensure_ascii=False) + ";",
+    (SITE / "data" / f"{key}.{site}.js").write_text(
+        f"(window.WIKI=window.WIKI||{{}})[{json.dumps(site + '/' + key)}]=" + json.dumps(out, ensure_ascii=False) + ";",
         encoding="utf-8")
     miss_art = sum(1 for c in cards if not c["art"])
     unresolved = sum(1 for c in cards if 'class="var"' in c["desc"])
-    print(f"{key}: {len(cards)} 卡（缺图 {miss_art}，有未解析数值 {unresolved}），{len(relics)} 遗物，{len(powers)} 能力")
+    print(f"{key}.{site}{'(英语代替)' if fallback else ''}: {len(cards)} 卡（缺图 {miss_art}，有未解析数值 {unresolved}），{len(relics)} 遗物，{len(powers)} 能力")
 
 
 
@@ -339,19 +362,28 @@ def is_filled(md):
     return False
 
 
+def read_writing(site, fname):
+    # 中文原文在 写这里/，译文在 写这里/<语言>/ 同名文件；缺译文时退回英语、再退回中文
+    for d in ([WRITE_DIR] if site == "zh" else [WRITE_DIR / site, WRITE_DIR / "en", WRITE_DIR]):
+        f = d / fname
+        if f.exists() and is_filled(text := f.read_text(encoding="utf-8")):
+            return md_to_html(text)
+    return None
+
+
 def build_writings():
-    out = {}
-    for key, name in NAMES.items():
-        for kind, fname in (("guide", "攻略"), ("notes", "制作笔记"), ("plan", "后续计划")):
-            f = WRITE_DIR / f"{name}-{fname}.md"
-            if f.exists() and is_filled(text := f.read_text(encoding="utf-8")):
-                out.setdefault(key, {})[kind] = md_to_html(text)
-    faq = WRITE_DIR / "常见问题.md"
-    if faq.exists() and is_filled(text := faq.read_text(encoding="utf-8")):
-        out["_faq"] = md_to_html(text)
-    (SITE / "data" / "writings.js").write_text(
-        "window.WRITINGS=" + json.dumps(out, ensure_ascii=False) + ";", encoding="utf-8")
-    print("文章：", {k: (list(v) if isinstance(v, dict) else "常见问题") for k, v in out.items()} or "还没有写好的")
+    for site in LANGS:
+        out = {}
+        for key, name in NAMES.items():
+            for kind, fname in (("guide", "攻略"), ("notes", "制作笔记"), ("plan", "后续计划")):
+                if html := read_writing(site, f"{name}-{fname}.md"):
+                    out.setdefault(key, {})[kind] = html
+        if html := read_writing(site, "常见问题.md"):
+            out["_faq"] = html
+        (SITE / "data" / f"writings.{site}.js").write_text(
+            f"(window.WRITINGS=window.WRITINGS||{{}})[{json.dumps(site)}]=" + json.dumps(out, ensure_ascii=False) + ";",
+            encoding="utf-8")
+    print("文章已按", "/".join(LANGS), "导出")
 
 
 if __name__ == "__main__":
