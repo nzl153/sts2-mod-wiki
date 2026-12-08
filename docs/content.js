@@ -21,4 +21,4 @@ window.MODS = [
 
 window.LANGS = [["zh", "中文", "中"], ["en", "English", "EN"], ["ja", "日本語", "日"], ["ko", "한국어", "한"], ["ru", "Русский", "RU"]];
 window.TEXT = {};
-window.VER = 2; // 改了数据或文字就加一，避免浏览器拿旧缓存
+window.VER = 3; // 改了数据或文字就加一，避免浏览器拿旧缓存
