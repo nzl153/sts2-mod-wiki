@@ -319,6 +319,8 @@ section.pane { padding-top: 24px; animation: fadein .25s var(--ease); }
   .lang .short { display: inline; }
   .modnav { order: 3; width: calc(100% + 12px); margin: 4px 0 0 -12px; padding: 0 0 6px; }
   .modnav a.on::after { bottom: -6px; }
+  .tabs { position: static; flex-wrap: wrap; gap: 4px; overflow: visible; }
+  .tabs button { max-width: 100%; padding: 7px 10px; white-space: normal; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
