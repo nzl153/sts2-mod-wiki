@@ -27,6 +27,7 @@ async function setLang(l) {
   T = TEXT[l]; U = T.ui; RARITY = T.rarity; TYPE = T.type;
   document.documentElement.lang = T.html;
   document.title = U.brand;
+  window.wikiAnalytics.privacy(l);
   $(".brand").textContent = U.brand;
   $("#lang").innerHTML = LANGS.map(([k, n, sh]) => `<button data-l="${k}" class="${k === l ? "on" : ""}" title="${n}"><span class="full">${n}</span><span class="short">${sh}</span></button>`).join("");
 }
@@ -74,8 +75,8 @@ function tile(m) {
 /* ---------- 角色页 ---------- */
 function modPage(key, tab) {
   const m = modByKey(key), d = W(key);
-  if (m && m.soon) return soonPage(m);
-  if (!m || !d) return home();
+  if (m && m.soon) { soonPage(m); return m.key; }
+  if (!m || !d) { home(); return ""; }
   nav(key);
   setAccent(m.accent);
   tab = tab || "overview";
@@ -98,6 +99,7 @@ function modPage(key, tab) {
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { location.hash = `#/${key}/${b.dataset.tab}`; });
   const article = html => () => { $("#pane").innerHTML = `<article class="prose">${html}</article>`; };
   ({ overview, cards, relics, powers, console: consolePane, guide: article(w.guide), notes: article(w.notes) })[tab](m, d);
+  return `${m.key}/${tab}`;
 }
 
 function overview(m, d) {
@@ -263,7 +265,8 @@ let toastTimer;
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]");
   if (!b) return;
-  try { await navigator.clipboard.writeText(b.dataset.copy); } catch { /* 文件协议下可能没有权限 */ }
+  try { await navigator.clipboard.writeText(b.dataset.copy); } catch { return; }
+  window.wikiAnalytics.copy();
   b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 900);
   const t = $("#toast"); t.textContent = U.copied + b.dataset.copy; t.classList.add("on");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1400);
@@ -273,7 +276,11 @@ document.addEventListener("click", async e => {
 function route() {
   closeSheet();
   const [, key, tab] = location.hash.replace(/^#/, "").split("/");
-  if (key === "faq") faqPage(); else if (key) modPage(key, tab); else home();
+  let page = "";
+  if (key === "faq") { faqPage(); page = "faq"; }
+  else if (key) page = modPage(key, tab);
+  else home();
+  window.wikiAnalytics.page(lang, page);
   scrollTo({ top: 0 });
 }
 addEventListener("hashchange", route);
