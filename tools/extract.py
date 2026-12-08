@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = ROOT / "site"
+SITE = ROOT / "docs"
 # 各 mod 源码仓库在本机的位置，写在 tools/paths.local.json（不提交），格式见 paths.example.json
 LOCAL_PATHS = ROOT / "tools" / "paths.local.json"
 
