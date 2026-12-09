@@ -81,7 +81,7 @@ function modPage(key, tab) {
   setAccent(m.accent);
   tab = tab || "overview";
   const w = writings()[key] || {};
-  const tabs = [["overview", U.overview], ...(w.guide ? [["guide", U.guide]] : []), ["cards", U.cards, d.cards.length], ["relics", U.relics, d.relics.length], ["powers", U.powers, d.powers.length], ["console", U.console], ...(w.notes ? [["notes", U.notes]] : [])];
+  const tabs = [["overview", U.overview], ...(w.guide ? [["guide", U.guide]] : []), ["cards", U.cards, d.cards.length], ["relics", U.relics, d.relics.length], ["powers", U.powers, d.powers.length], ...(d.events?.length ? [["events", U.events, d.events.length]] : []), ["console", U.console], ...(w.notes ? [["notes", U.notes]] : [])];
   if (!tabs.some(t => t[0] === tab)) tab = "overview";
   app.innerHTML = `
     <div class="mod-head ${key}">
@@ -98,7 +98,7 @@ function modPage(key, tab) {
     <section class="pane" id="pane"></section>`;
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { location.hash = `#/${key}/${b.dataset.tab}`; });
   const article = html => () => { $("#pane").innerHTML = `<article class="prose">${html}</article>`; };
-  ({ overview, cards, relics, powers, console: consolePane, guide: article(w.guide), notes: article(w.notes) })[tab](m, d);
+  ({ overview, cards, relics, powers, events: eventsPane, console: consolePane, guide: article(w.guide), notes: article(w.notes) })[tab](m, d);
   return `${m.key}/${tab}`;
 }
 
@@ -209,6 +209,25 @@ function powers(m, d) {
   };
   $("#q").oninput = e => draw(e.target.value.trim());
   draw("");
+}
+
+function eventsPane(m, d) {
+  const when = m.events || {};
+  $("#pane").innerHTML = `${m.eventsNote ? `<p class="t-note">${m.eventsNote}</p>` : ""}
+    <div class="events">${d.events.map((e, i) => `
+      <article class="event" style="--i:${i}">
+        <div class="ev-art">${e.art ? `<img src="${e.art}" alt="" loading="lazy">` : ""}<h3>${esc(e.title)}</h3></div>
+        <div class="ev-body">
+          ${when[e.id] ? `<div class="ev-when">${when[e.id]}</div>` : ""}
+          <p class="ev-desc">${e.desc}</p>
+          <ol class="ev-opts">${e.options.map(o => `
+            <li class="${o.others ? "others" : ""}">
+              <div class="ev-opt"><b>${esc(o.title)}</b>${o.others ? `<span class="ev-tag">${U.eventOthers}</span>` : ""}</div>
+              <p>${o.desc}</p>
+              ${o.result ? `<details><summary>${U.eventResult}</summary><p>${o.result}</p></details>` : ""}
+            </li>`).join("")}</ol>
+        </div>
+      </article>`).join("")}</div>`;
 }
 
 function consolePane(m, d) {

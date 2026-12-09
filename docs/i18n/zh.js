@@ -18,6 +18,7 @@ TEXT.zh = {
     consoleCards: "卡牌（点一下复制命令）", consoleRelics: "遗物", consolePowers: "能力（命令末尾加层数）",
     close: "关闭", effect: "效果", flavor: "描述", consoleCmd: "控制台", cost: n => `${n} 费`, copied: "已复制：",
     fallback: "",
+    events: "事件", eventResult: "选择后", eventOthers: "其他角色",
   },
   rarity: { Basic: "基础", Common: "普通", Uncommon: "罕见", Rare: "稀有", Ancient: "先古", Token: "衍生", Curse: "诅咒", Status: "状态", Event: "事件", Starter: "初始", Shop: "商店", Boss: "Boss" },
   type: { Attack: "攻击", Skill: "技能", Power: "能力", Status: "状态", Curse: "诅咒" },
@@ -30,6 +31,7 @@ TEXT.zh = {
   ],
   mods: {
     kakarot: {
+      events: { "KAKAROT_TOURNAMENT_CAFETERIA": "队伍里有卡卡罗特时，每一幕的问号房间都可能遇到", "KAKAROT_INCREDIBLE_ADVENTURE": "队伍里有卡卡罗特时，每一幕的问号房间都可能遇到", "KAKAROTMOD-KAKAROT_KORIN_TOWER_TRIAL": "队伍里有卡卡罗特时，每一幕的问号房间都可能遇到", "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE": "队伍里有卡卡罗特时，每一幕的问号房间都可能遇到", "KAKAROTMOD-FRIEZA_CHALLENGE": "队伍里有卡卡罗特时，打完第三幕 Boss、本该见到建筑师时出现" },
       name: "卡卡罗特",
       intro: "来自异世界的赛亚人。受击或打出打击牌积攒怒气，用怒气驱动卡牌与遗物；一路变身到超级赛亚人、自在极意，还能收集龙珠许愿、在重力室修行。",
       mechanics: [
@@ -85,6 +87,8 @@ TEXT.zh = {
       ],
     },
     aurora: {
+      events: { "AURORAMOD-SILENT_ASSEMBLY_LINE": "队伍里有奥萝拉时，第一、二幕可能遇到", "AURORAMOD-ARCHIVE_OF_THE_LAST_WAR": "队伍里有奥萝拉时，第一、二幕可能遇到", "AURORAMOD-REDLINE_TEST_REACTOR": "队伍里有奥萝拉时，第二、三幕可能遇到" },
+      eventsNote: "标着「其他角色」的选项，只有联机时队里不是奥萝拉的角色才会看到。",
       name: "奥萝拉",
       intro: "一台没有收到停机指令的战争机械。热量既是力量也是风险：积热进入过载会强化攻击，到达极限则触发过热。",
       mechanics: [

@@ -18,6 +18,8 @@ MODS = {
         res="Aurora", code="AuroraCode", prefix="AURORAMOD-",
         card_art=lambda cls, src: (m := re.search(r'ArtName\s*=>\s*"(\w+)"', src)) and f"Images/Cards/{m.group(1)}.png",
         relic_art=lambda cls, src: relic_art_guess(cls, src),
+        # 队伍里的非奥萝拉角色才会看到的选项
+        event_others={"LEAVE", "STUDY_RECORDS"},
     ),
     "gohan": dict(
         res="Gohan", code="GohanCode", prefix="GOHANMOD-",
@@ -190,12 +192,17 @@ def describe(desc, vars_, ups):
 
 # ---------- 图片 ----------
 
-def export_image(src, dst, width):
+def export_image(src, dst, width, trim=False):
     if not src or not src.exists():
         return None
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+    if trim or not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
         im = Image.open(src).convert("RGBA")
+        if trim:
+            # 部分事件图左右带黑边，按亮度裁掉
+            box = im.convert("L").point(lambda v: 255 if v > 18 else 0).getbbox()
+            if box:
+                im = im.crop(box)
         if im.width > width:
             im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         im.save(dst, "WEBP", quality=82, method=6)
@@ -292,14 +299,39 @@ def build_lang(key, cfg, res, code, consts, tx, eng, site, fallback):
             d = tx.get(f"{pid}.description") or tx.get(f"{pid}.smartDescription", "")
             powers.append(dict(id=pid, title=v, desc=bbcode(render(d, {}, False, {}))))
 
-    out = dict(mod=key, cards=cards, relics=relics, powers=powers, fallback=fallback)
+    events = build_events(key, cfg, res, tx)
+    out = dict(mod=key, cards=cards, relics=relics, powers=powers, events=events, fallback=fallback)
     (SITE / "data").mkdir(parents=True, exist_ok=True)
     (SITE / "data" / f"{key}.{site}.js").write_text(
         f"(window.WIKI=window.WIKI||{{}})[{json.dumps(site + '/' + key)}]=" + json.dumps(out, ensure_ascii=False) + ";",
         encoding="utf-8")
     miss_art = sum(1 for c in cards if not c["art"])
     unresolved = sum(1 for c in cards if 'class="var"' in c["desc"])
-    print(f"{key}.{site}{'(英语代替)' if fallback else ''}: {len(cards)} 卡（缺图 {miss_art}，有未解析数值 {unresolved}），{len(relics)} 遗物，{len(powers)} 能力")
+    print(f"{key}.{site}{'(英语代替)' if fallback else ''}: {len(cards)} 卡（缺图 {miss_art}，有未解析数值 {unresolved}），{len(relics)} 遗物，{len(powers)} 能力，{len(events)} 事件")
+
+
+def build_events(key, cfg, res, tx):
+    # 事件 = 本地化里带 pages.INITIAL.description 的条目；_LOCKED 是钱不够等情况下的灰色版本，不单列
+    events = []
+    ids = [k[:-6] for k in tx if k.endswith(".title") and f"{k[:-6]}.pages.INITIAL.description" in tx]
+    for eid in sorted(ids, key=lambda e: "FRIEZA" in e):
+        opt = re.compile(re.escape(eid) + r"\.pages\.INITIAL\.options\.(\w+)\.title$")
+        options = []
+        for k, v in tx.items():
+            m = opt.match(k)
+            if not m or m.group(1).endswith("_LOCKED"):
+                continue
+            o = m.group(1)
+            # 接受挑战没有自己的结果页，打赢后显示 VICTORY
+            result = tx.get(f"{eid}.pages.{o}.description") or (tx.get(f"{eid}.pages.VICTORY.description", "") if o == "ACCEPT" else "")
+            options.append(dict(title=v, desc=bbcode(tx.get(f"{eid}.pages.INITIAL.options.{o}.description", "")),
+                                result=bbcode(result), others=o in cfg.get("event_others", ())))
+        short = eid.removeprefix(cfg["prefix"]).lower()
+        art_src = next((f for f in (res.parent / "images/events" / f"{eid.lower()}.png", res.parent / "images/events" / f"{short}.png",
+                                    res / "Images/Events" / f"{short}.png") if f.exists()), None)
+        events.append(dict(id=eid, title=tx[f"{eid}.title"], desc=bbcode(tx[f"{eid}.pages.INITIAL.description"]),
+                           art=export_image(art_src, SITE / "art" / key / "events" / f"{short}.webp", 960, trim=True), options=options))
+    return events
 
 
 

@@ -18,6 +18,7 @@ TEXT.en = {
     consoleCards: "Cards (click to copy the command)", consoleRelics: "Relics", consolePowers: "Powers (add the stack count at the end)",
     close: "Close", effect: "Effect", flavor: "Flavor", consoleCmd: "Console", cost: n => `${n} Energy`, copied: "Copied: ",
     fallback: "",
+    events: "Events", eventResult: "Outcome", eventOthers: "Other characters",
   },
   rarity: { Basic: "Basic", Common: "Common", Uncommon: "Uncommon", Rare: "Rare", Ancient: "Ancient", Token: "Token", Curse: "Curse", Status: "Status", Event: "Event", Starter: "Starter", Shop: "Shop", Boss: "Boss" },
   type: { Attack: "Attack", Skill: "Skill", Power: "Power", Status: "Status", Curse: "Curse" },
@@ -30,6 +31,7 @@ TEXT.en = {
   ],
   mods: {
     kakarot: {
+      events: { "KAKAROT_TOURNAMENT_CAFETERIA": "Can appear in ? rooms in any act when Kakarot is in the party", "KAKAROT_INCREDIBLE_ADVENTURE": "Can appear in ? rooms in any act when Kakarot is in the party", "KAKAROTMOD-KAKAROT_KORIN_TOWER_TRIAL": "Can appear in ? rooms in any act when Kakarot is in the party", "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE": "Can appear in ? rooms in any act when Kakarot is in the party", "KAKAROTMOD-FRIEZA_CHALLENGE": "Replaces the Architect after the Act 3 boss when Kakarot is in the party" },
       name: "Kakarot",
       intro: "A Saiyan from another world. Build Rage by taking hits or playing Strikes, and spend it to power cards and relics. Transform all the way to Super Saiyan and Ultra Instinct, collect Dragon Balls for wishes, and train under heavy gravity.",
       mechanics: [
@@ -85,6 +87,8 @@ TEXT.en = {
       ],
     },
     aurora: {
+      events: { "AURORAMOD-SILENT_ASSEMBLY_LINE": "Can appear in Acts 1–2 when Aurora is in the party", "AURORAMOD-ARCHIVE_OF_THE_LAST_WAR": "Can appear in Acts 1–2 when Aurora is in the party", "AURORAMOD-REDLINE_TEST_REACTOR": "Can appear in Acts 2–3 when Aurora is in the party" },
+      eventsNote: "Options marked “Other characters” are only shown to non-Aurora teammates in co-op.",
       name: "Aurora",
       intro: "A war machine that never received a shutdown order. Heat is both power and risk: building it into Overload strengthens your attacks, but hit the limit and you Overheat.",
       mechanics: [

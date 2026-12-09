@@ -18,6 +18,7 @@ TEXT.ja = {
     consoleCards: "カード（クリックでコマンドをコピー）", consoleRelics: "レリック", consolePowers: "パワー（末尾にスタック数を付ける）",
     close: "閉じる", effect: "効果", flavor: "説明", consoleCmd: "コンソール", cost: n => `コスト${n}`, copied: "コピーしました：",
     fallback: "",
+    events: "イベント", eventResult: "選んだ後", eventOthers: "他のキャラ",
   },
   rarity: { Basic: "ベーシック", Common: "コモン", Uncommon: "アンコモン", Rare: "レア", Ancient: "エンシェント", Token: "トークン", Curse: "呪い", Status: "状態異常", Event: "イベント", Starter: "スターター", Shop: "ショップ", Boss: "ボス" },
   type: { Attack: "アタック", Skill: "スキル", Power: "パワー", Status: "状態異常", Curse: "呪い" },
@@ -30,6 +31,7 @@ TEXT.ja = {
   ],
   mods: {
     kakarot: {
+      events: { "KAKAROT_TOURNAMENT_CAFETERIA": "パーティにカカロットがいると、どの幕の「?」マスでも出現することがあります", "KAKAROT_INCREDIBLE_ADVENTURE": "パーティにカカロットがいると、どの幕の「?」マスでも出現することがあります", "KAKAROTMOD-KAKAROT_KORIN_TOWER_TRIAL": "パーティにカカロットがいると、どの幕の「?」マスでも出現することがあります", "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE": "パーティにカカロットがいると、どの幕の「?」マスでも出現することがあります", "KAKAROTMOD-FRIEZA_CHALLENGE": "パーティにカカロットがいると、第3幕のボス撃破後、アーキテクトの代わりに出現します" },
       name: "カカロット",
       intro: "異世界から来たサイヤ人。被弾やストライクで怒りを溜め、それでカードやレリックを動かす。超サイヤ人、身勝手の極意へと変身を重ね、ドラゴンボールを集めて願いを叶え、重力室で修行もできる。",
       mechanics: [
@@ -85,6 +87,8 @@ TEXT.ja = {
       ],
     },
     aurora: {
+      events: { "AURORAMOD-SILENT_ASSEMBLY_LINE": "パーティにオーロラがいると、第1・2幕で出現することがあります", "AURORAMOD-ARCHIVE_OF_THE_LAST_WAR": "パーティにオーロラがいると、第1・2幕で出現することがあります", "AURORAMOD-REDLINE_TEST_REACTOR": "パーティにオーロラがいると、第2・3幕で出現することがあります" },
+      eventsNote: "「他のキャラ」と付いた選択肢は、マルチプレイでオーロラ以外のキャラにだけ表示されます。",
       name: "オーロラ",
       intro: "停止命令を受け取らなかった戦争機械。ヒートは力であり、リスクでもある。オーバーロードまで上げれば攻撃が強化されるが、限界に達するとオーバーヒートする。",
       mechanics: [

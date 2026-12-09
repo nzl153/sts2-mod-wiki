@@ -18,6 +18,7 @@ TEXT.ko = {
     consoleCards: "카드 (클릭하면 명령어 복사)", consoleRelics: "유물", consolePowers: "파워 (명령어 끝에 중첩 수 추가)",
     close: "닫기", effect: "효과", flavor: "설명", consoleCmd: "콘솔", cost: n => `비용 ${n}`, copied: "복사됨: ",
     fallback: "이 모드는 한국어를 지원하지 않아 카드·유물·파워는 영어로 표시됩니다.",
+    events: "이벤트", eventResult: "선택 후", eventOthers: "다른 캐릭터",
   },
   rarity: { Basic: "기본", Common: "일반", Uncommon: "고급", Rare: "희귀", Ancient: "고대", Token: "토큰", Curse: "저주", Status: "상태이상", Event: "이벤트", Starter: "시작", Shop: "상점", Boss: "보스" },
   type: { Attack: "공격", Skill: "스킬", Power: "파워", Status: "상태이상", Curse: "저주" },
@@ -30,6 +31,7 @@ TEXT.ko = {
   ],
   mods: {
     kakarot: {
+      events: { "KAKAROT_TOURNAMENT_CAFETERIA": "파티에 카카로트가 있으면 모든 막의 '?' 방에서 나올 수 있습니다", "KAKAROT_INCREDIBLE_ADVENTURE": "파티에 카카로트가 있으면 모든 막의 '?' 방에서 나올 수 있습니다", "KAKAROTMOD-KAKAROT_KORIN_TOWER_TRIAL": "파티에 카카로트가 있으면 모든 막의 '?' 방에서 나올 수 있습니다", "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE": "파티에 카카로트가 있으면 모든 막의 '?' 방에서 나올 수 있습니다", "KAKAROTMOD-FRIEZA_CHALLENGE": "파티에 카카로트가 있으면 3막 보스를 쓰러뜨린 뒤 아키텍트 대신 나타납니다" },
       name: "카카로트",
       intro: "다른 세계에서 온 사이어인. 피격이나 타격 카드로 분노를 쌓아 카드와 유물을 움직입니다. 초사이어인, 무의식의 극의까지 변신하고, 드래곤볼을 모아 소원을 빌고, 중력실에서 수련할 수도 있습니다.",
       mechanics: [
@@ -85,6 +87,8 @@ TEXT.ko = {
       ],
     },
     aurora: {
+      events: { "AURORAMOD-SILENT_ASSEMBLY_LINE": "파티에 오로라가 있으면 1~2막에서 나올 수 있습니다", "AURORAMOD-ARCHIVE_OF_THE_LAST_WAR": "파티에 오로라가 있으면 1~2막에서 나올 수 있습니다", "AURORAMOD-REDLINE_TEST_REACTOR": "파티에 오로라가 있으면 2~3막에서 나올 수 있습니다" },
+      eventsNote: "'다른 캐릭터' 표시가 있는 선택지는 멀티플레이에서 오로라가 아닌 캐릭터에게만 보입니다.",
       name: "오로라",
       intro: "정지 명령을 받지 못한 전쟁 기계. 열기는 힘이자 위험입니다. 과부하까지 끌어올리면 공격이 강해지지만, 한계에 닿으면 과열됩니다.",
       mechanics: [
