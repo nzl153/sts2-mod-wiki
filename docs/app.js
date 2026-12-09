@@ -266,7 +266,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]");
   if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); } catch { return; }
-  window.wikiAnalytics.copy();
+  window.wikiAnalytics.copy(b.dataset.copy);
   b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 900);
   const t = $("#toast"); t.textContent = U.copied + b.dataset.copy; t.classList.add("on");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1400);
