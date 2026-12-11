@@ -22,7 +22,7 @@ function loadScript(src) {
   });
 }
 async function setLang(l) {
-  await Promise.all([`i18n/${l}.js?v=7`, `data/writings.${l}.js`, ...MODS.filter(m => !m.soon).map(m => `data/${m.key}.${l}.js`)].map(loadScript));
+  await Promise.all([`i18n/${l}.js`, `data/writings.${l}.js`, ...MODS.filter(m => !m.soon).map(m => `data/${m.key}.${l}.js`)].map(loadScript));
   lang = l; localStorage.setItem("lang", l);
   T = TEXT[l]; U = T.ui; RARITY = T.rarity; TYPE = T.type;
   document.documentElement.lang = T.html;
