@@ -231,12 +231,24 @@ function eventsPane(m, d) {
 }
 
 function consolePane(m, d) {
-  const rows = (items, cmd) => items.map(x => `<tr><td>${esc(x.title)}</td><td><button class="copy" data-copy="${cmd} ${x.id}">${cmd} ${x.id}</button></td></tr>`).join("");
+  const key = x => [x.title, x.title_en, x.id].filter(Boolean).join(" ").toLowerCase();
+  const rows = (items, cmd) => items.map(x => `<tr data-k="${esc(cmd + " " + key(x))}"><td>${esc(x.title)}</td><td><button class="copy" data-copy="${cmd} ${x.id}">${cmd} ${x.id}</button></td></tr>`).join("");
+  const sec = (title, items, cmd) => `<section class="idsec"><div class="h-sec">${title}</div><table class="idtable">${rows(items, cmd)}</table></section>`;
   $("#pane").innerHTML = `
     <div class="cmds">${T.console.map(([a, b]) => `<div><b>${a}</b><code>${esc(b)}</code></div>`).join("")}</div>
-    <div class="h-sec">${U.consoleCards}</div><table class="idtable">${rows(d.cards, "card")}</table>
-    <div class="h-sec">${U.consoleRelics}</div><table class="idtable">${rows(d.relics, "relic")}</table>
-    <div class="h-sec">${U.consolePowers}</div><table class="idtable">${rows(d.powers, "power")}</table>`;
+    <div class="filters"><input class="search" id="q" placeholder="${U.searchConsole}"><span class="result-count" id="cnt"></span></div>
+    ${sec(U.consoleCards, d.cards, "card")}${sec(U.consoleRelics, d.relics, "relic")}${sec(U.consolePowers, d.powers, "power")}
+    <p class="t-note" id="none" hidden>${U.noResults}</p>`;
+  const trs = [...$("#pane").querySelectorAll("tr[data-k]")];
+  const draw = q => {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    trs.forEach(tr => { const hit = words.every(w => tr.dataset.k.includes(w)); tr.hidden = !hit; n += hit; });
+    $("#pane").querySelectorAll(".idsec").forEach(s => s.hidden = !s.querySelector("tr:not([hidden])"));
+    $("#cnt").textContent = q ? U.nResults(n) : "";
+    $("#none").hidden = n > 0;
+  };
+  $("#q").oninput = e => draw(e.target.value.trim());
 }
 
 /* ---------- 详情抽屉 ---------- */

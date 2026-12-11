@@ -14,6 +14,7 @@ TEXT.en = {
     coreMech: "Core mechanics", someRares: "Some rare cards",
     all: "All", allTypes: "All types", searchCards: "Search name or text", upgraded: "Upgraded",
     noCards: "No matching cards", nCards: n => `${n} cards`, noArt: "No art", relic: "Relic",
+    searchConsole: "Search name or ID", nResults: n => `${n} results`, noResults: "No matches. Try another keyword.",
     searchPowers: "Search name or text", nPowers: n => `${n} powers`,
     consoleCards: "Cards (click to copy the command)", consoleRelics: "Relics", consolePowers: "Powers (add the stack count at the end)",
     close: "Close", effect: "Effect", flavor: "Flavor", consoleCmd: "Console", cost: n => `${n} Energy`, copied: "Copied: ",
@@ -47,7 +48,7 @@ TEXT.en = {
           note: "Pick it on the gravity panel at character select or in Mod settings. Takes effect on a new run and stacks with Ascension. Each level includes the rewards of the previous one.",
           head: ["Level", "Enemy HP", "Enemy damage", "You gain"],
           rows: [
-            ["10×", "+25%", "+10%", "First Attack each combat: +1 Rage<br>Once per combat, right-click the relic to drop your weights: +5 Dexterity this turn"],
+            ["10×", "+25%", "+10%", "First Attack you play each turn: +1 Rage<br>Once per combat, right-click the relic to drop your weights: +5 Dexterity this turn"],
             ["50×", "+50%", "+20%", "Win a combat: +1 Max HP, +2 for elites and bosses (not in a combat where you dropped your weights)"],
             ["100×", "+80%", "+30%", "New campfire option \"Train\": heal 10% HP, and start every later combat with +1 Strength. Stacks"],
           ],

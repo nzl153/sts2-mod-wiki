@@ -379,3 +379,5 @@ section.pane { padding-top: 24px; animation: fadein .25s var(--ease); }
 .prose code { font: 500 13px var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; word-break: break-all; }
 .faq h2 { margin-top: 40px; }
 .faq p b { font-size: 16px; }
+
+[hidden] { display: none !important; }
